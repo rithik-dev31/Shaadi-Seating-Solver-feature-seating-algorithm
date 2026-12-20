@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seating planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--night:#2b0b14;--plum:#1d0a13;--kumkum:#b3122f;--kumkum-d:#8f0e25;--turmeric:#f4b21b;--tint:#fff1cc;--ink:#2a1a1e;--mute:#74625f;--bg:#f5f1f0;--card:#fff;--line:#e7dcd9;
+ --warm:#c9435f;--neutral:#3f8a63;--cool:#3f79b8;--wc:#4cc3f0;--gp:#f4b21b;--late:#ff8a5c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:'Albert Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;background:var(--night);color:#fff1d6;display:flex;align-items:center;gap:10px;padding:12px clamp(14px,3vw,32px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;font:400 22px 'Young Serif',serif;color:#fff1d6;text-decoration:none}
+.btn{border:0;border-radius:11px;padding:11px 17px;font-weight:700;font-size:15px;transition:background .15s,opacity .15s}
+.btn.gold{background:var(--turmeric);color:var(--night)}.btn.gold:hover{background:#ffc43d}
+.btn.out{background:transparent;color:#fff1d6;border:1.5px solid #ffffff55}.btn.out:hover{background:#ffffff14}
+a.btn{text-decoration:none;display:inline-block}
+.btn:disabled{opacity:.55;cursor:wait}
+
+main{max-width:1640px;margin:0 auto;padding:26px clamp(14px,3vw,32px) 56px}
+.head{display:flex;justify-content:space-between;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
+h1{font:400 clamp(28px,3vw,40px)/1.1 'Young Serif',serif;color:var(--night);margin:0}
+.sub{color:var(--mute);font-size:15px;margin:8px 0 0;max-width:40em}
+.figs{display:flex;align-items:stretch}
+.fig{padding:0 24px;border-left:1px solid var(--line)}.fig:first-child{border-left:0;padding-left:0}.fig:last-child{padding-right:0}
+.fig b{display:block;font:400 34px/1 'Young Serif',serif;color:var(--night)}
+.fig span{font-size:13.5px;color:var(--mute)}
+.fig.alert b{color:var(--kumkum)}
+.prog{height:5px;background:#e6dad7;border-radius:5px;margin-top:14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--kumkum);width:0;transition:width .4s}
+.moves{font-size:13.5px;color:var(--mute);margin:8px 0 0;text-align:right}
+
+.warnbar{margin:0 0 18px;background:#fff0ec;border:1px solid #f0c9c2;color:#7a2a1f;border-radius:14px;padding:12px 16px;font-size:14.5px}
+.warnbar button{background:none;border:0;padding:0;margin-left:8px;color:var(--kumkum);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.warnbar div+div{margin-top:3px}
+
+.work{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:22px;align-items:start}
+
+/* dark floor plan */
+.plan{background:var(--plum);border-radius:22px;overflow:hidden;color:#f3e3cf}
+.plan-top{display:flex;justify-content:space-between;gap:6px 20px;padding:20px 24px 0;align-items:baseline;flex-wrap:wrap}
+.plan-top h2{font:400 23px 'Young Serif',serif;margin:0;color:#fff1d6}
+.plan-top p{margin:0;font-size:14px;color:#c9b3a3}
+.canvas{padding:12px 10px 8px;overflow:hidden;position:relative}
+.floor{position:relative;transform-origin:0 0;background-image:radial-gradient(#f4b21b1f 1px,transparent 1.3px);background-size:22px 22px}
+.stage{position:absolute;height:56px;border:1.5px solid #f4b21b88;border-radius:8px 8px 28px 28px;display:grid;place-items:center;color:var(--turmeric);font:400 17px 'Young Serif',serif;background:#f4b21b12}
+.door{position:absolute;text-align:center;font-size:13px;color:#c9b3a3}
+.door:before{content:"";display:block;width:110px;height:3px;margin:0 auto 7px;border-radius:3px;background:#f4b21b66}
+.tb{position:absolute;width:130px;height:130px;cursor:pointer;border-radius:50%;--zc:#6b5b61}
+.tb.warm{--zc:var(--warm)}.tb.neutral{--zc:var(--neutral)}.tb.draughty{--zc:var(--cool)}
+.disc{position:absolute;inset:26px;border-radius:50%;display:grid;place-content:center;text-align:center;background:var(--zc);color:#fff;box-shadow:0 8px 20px #0007,inset 0 0 0 2px #ffffff30;transition:transform .15s}
+.tb:hover .disc{transform:scale(1.07)}
+.disc b{font:400 19px/1 'Young Serif',serif}.disc span{font-size:12.5px;opacity:.92;margin-top:4px}
+.dots span{position:absolute;width:10px;height:10px;border-radius:50%;border:1.5px solid #ffffff45}
+.dots .g{background:#fff1d6;border-color:#fff1d6}.dots .wc{background:var(--wc);border-color:var(--wc)}.dots .gp{background:var(--gp);border-color:var(--gp)}.dots .lt{background:var(--late);border-color:var(--late)}
+.tb.sel .disc{box-shadow:0 0 0 3px var(--turmeric),0 0 0 8px #f4b21b33,0 8px 20px #0007}
+.tb.drop .disc{transform:scale(1.14);box-shadow:0 0 0 3px #fff,0 0 0 10px #ffffff33}
+.tb.over .disc{box-shadow:0 0 0 3px #ff6b6b,0 8px 20px #0007}
+.tb.ping .disc{animation:ping 1.1s ease-out 2}
+@keyframes ping{0%{box-shadow:0 0 0 0 #f4b21bd0}100%{box-shadow:0 0 0 24px #f4b21b00}}
+.acc{position:absolute;right:13px;top:13px;width:23px;height:23px;border-radius:50%;background:var(--turmeric);color:var(--night);display:grid;place-items:center;font-size:13px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;padding:13px 24px 18px;font-size:13.5px;color:#cdb9aa;border-top:1px solid #ffffff14}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.legend .ring{background:transparent;border:1.5px solid #ffffff70}
+.empty-map{padding:60px 24px;text-align:center;color:#c9b3a3}
+
+/* side workspace */
+.side{background:var(--card);border:1px solid var(--line);border-radius:22px;position:sticky;top:78px;max-height:calc(100vh - 98px);display:flex;flex-direction:column;overflow:hidden}
+.find{padding:16px 18px 12px;position:relative}
+.find input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;font-weight:500;outline:0;background:#fffdfc}
+.find input:focus{border-color:var(--kumkum)}
+.results{position:absolute;left:18px;right:18px;top:62px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px #2b0b1426;z-index:6;max-height:300px;overflow:auto}
+.res{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;font-size:14.5px;border:0;background:none;width:100%;text-align:left}
+.res:hover,.res:focus-visible{background:#fbf1ec}.res small{color:var(--mute);font-size:13px;white-space:nowrap}.res .none{color:var(--kumkum);font-weight:600}
+.tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:11px 12px 12px;font-weight:700;font-size:14.5px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--kumkum);border-color:var(--kumkum)}
+.tabs em{font-style:normal;background:var(--kumkum);color:#fff;border-radius:99px;padding:1px 7px;font-size:12px;margin-left:5px}
+.pane{overflow:auto;padding:18px 18px 22px;flex:1;min-height:0}
+.t-head h3{font:400 26px/1.1 'Young Serif',serif;margin:0;color:var(--night)}
+.t-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0 6px;font-size:14px;color:var(--mute)}
+.zdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cap{height:6px;border-radius:6px;background:#eee3e0;overflow:hidden;margin:8px 0 6px}.cap i{display:block;height:100%;background:var(--kumkum)}
+.emptyp{color:var(--mute);font-size:15px;padding:6px 0}
+.gr{padding:13px 0;border-top:1px solid var(--line);cursor:grab}.gr.dragging{opacity:.4}
+.gr:first-of-type{border-top:2px solid var(--night);margin-top:12px}
+.gr-main{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.nm{font-weight:700;font-size:15.5px}
+.tg{font-style:normal;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px}
+.tg.wc{background:#dcf4fc;color:#0c5f7a}.tg.gp{background:var(--tint);color:#7a5200}.tg.st{background:#efe6ff;color:#4b2f8a}
+.win{position:absolute;width:8px;border-radius:4px;background:#9fd0ff;box-shadow:0 0 12px #9fd0ff88}
+.cool{position:absolute;width:34px;height:46px;border-radius:8px;background:#3f79b8;display:grid;place-items:center;font-size:17px;color:#fff;box-shadow:0 0 16px #3f79b899}
+.tg.lt{background:#ffe6dc;color:#9a3b14}
+.gr-act{display:flex;gap:8px;margin-top:9px;align-items:center}
+select,.field{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:14px;max-width:100%;min-width:0}
+.gr-act select{flex:1}
+.pin{position:relative;cursor:pointer}.pin input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pin span{display:block;padding:8px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:700;color:var(--mute);background:#fff;white-space:nowrap}
+.pin span:before{content:"Pin"}
+.pin input:checked+span{background:var(--night);border-color:var(--night);color:#fff}.pin input:checked+span:before{content:"Pinned"}
+.pin input:focus-visible+span{outline:3px solid var(--turmeric);outline-offset:2px}
+.note{font-size:13.5px;color:var(--mute);margin:0 0 4px}
+.more{font-size:14px;color:var(--mute);padding-top:12px}
+
+.sect+.sect{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.sect h3{font:400 20px 'Young Serif',serif;margin:0 0 4px;color:var(--night)}
+.form{display:grid;gap:10px;margin-top:12px}
+.form .row{display:flex;gap:8px;flex-wrap:wrap}.form .field{flex:1}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:#fff;flex-wrap:wrap}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:6px 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg input:checked+span{background:var(--night);color:#fff}.seg input:focus-visible+span{outline:3px solid var(--turmeric);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14.5px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--kumkum)}
+.btn.dark{background:var(--kumkum);color:#fff;justify-self:start}.btn.dark:hover{background:var(--kumkum-d)}
+.rule{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}.rule small{color:var(--mute);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:var(--night);color:#fff1d6;padding:13px 20px;border-radius:13px;font-size:15px;font-weight:600;box-shadow:0 14px 34px #0005;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 28px)}
+#toast.show{opacity:1;transform:translateX(-50%)}#toast.err{background:var(--kumkum)}
+
+@media(max-width:1100px){.work{grid-template-columns:1fr}.side{position:static;max-height:none}.pane{overflow:visible}.moves{text-align:left}}
+@media(max-width:640px){.fig{padding:0 14px}.fig b{font-size:27px}.brand{width:100%}.bar .btn{flex:1;text-align:center}}
+@media(prefers-reduced-motion:reduce){.tb.ping .disc{animation:none}*{transition:none!important}}
+</style></head><body>
+<header class="bar">
+ <a class="brand" href="/admin-panel/"><svg width="30" height="30" viewBox="-16 -16 32 32" fill="none" stroke="#f4b21b" stroke-width="1.2" aria-hidden="true"><circle r="14" stroke-opacity=".5"/><path d="M0-3Q5-9 0-14Q-5-9 0-3Z"/><path d="M0-3Q5-9 0-14Q-5-9 0-3Z" transform="rotate(45)"/><path d="M0-3Q5-9 0-14Q-5-9 0-3Z" transform="rotate(90)"/><path d="M0-3Q5-9 0-14Q-5-9 0-3Z" transform="rotate(135)"/><path d="M0-3Q5-9 0-14Q-5-9 0-3Z" transform="rotate(180)"/><path d="M0-3Q5-9 0-14Q-5-9 0-3Z" transform="rotate(225)"/><path d="M0-3Q5-9 0-14Q-5-9 0-3Z" transform="rotate(270)"/><path d="M0-3Q5-9 0-14Q-5-9 0-3Z" transform="rotate(315)"/><circle r="2.5" fill="#b3122f" stroke="none"/></svg>Shaadi Seating</a>
+ <button class="btn gold" id="b-full" title="Plan the whole hall again. Pinned guests stay where they are.">Generate seating</button>
+ <button class="btn out" id="b-late" title="Keep everyone where they are and only seat guests who have no table yet.">Seat new RSVPs</button>
+ <a class="btn out" href="/3d/" target="_blank" rel="noopener">3D hall</a>
+ <a class="btn out" href="/" target="_blank" rel="noopener">RSVP page</a>
+</header>
+<main>
+ <section class="head">
+  <div><h1>Seating planner</h1><p class="sub">New RSVPs are seated automatically. Use this page to review the hall, move guests and set the rules.</p></div>
+  <div><div class="figs" id="figs"></div><div class="prog" aria-hidden="true"><i id="prog"></i></div><p class="moves" id="moves"></p></div>
+ </section>
+ <div class="warnbar" id="warn" hidden></div>
+ <div class="work">
+  <section class="plan" aria-label="Floor plan">
+   <div class="plan-top"><h2>Floor plan</h2><p>Click a table to see its guests. Drag a guest from the list onto a table to move and pin them.</p></div>
+   <div class="canvas" id="canvas"><div class="floor" id="floor"></div><div class="empty-map" id="empty-map" hidden>No tables yet. Add one from the Setup tab.</div></div>
+   <div class="legend"><span><i style="background:var(--warm)"></i>Warm table</span><span><i style="background:var(--neutral)"></i>Neutral</span><span><i style="background:var(--cool)"></i>Cool (near windows and coolers)</span><span><i style="background:#9fd0ff;border-radius:2px"></i>Window</span><span><i style="background:#3f79b8;border-radius:3px"></i>Air cooler</span>
+    <span><i style="background:var(--wc)"></i>Wheelchair user</span><span><i style="background:var(--gp)"></i>Grandparent</span><span><i style="background:var(--late)"></i>Late RSVP</span><span><i style="background:#fff1d6"></i>Seated guest</span><span><i class="ring"></i>Free seat</span></div>
+  </section>
+  <aside class="side">
+   <div class="find"><input id="q" type="search" placeholder="Find a guest by name" autocomplete="off" aria-label="Find a guest by name"><div class="results" id="results" hidden></div></div>
+   <div class="tabs" role="tablist"><button role="tab" id="tab-table" aria-selected="true">Table</button><button role="tab" id="tab-wait" aria-selected="false">Waiting</button><button role="tab" id="tab-setup" aria-selected="false">Setup</button></div>
+   <div class="pane" id="pane-table" role="tabpanel"></div>
+   <div class="pane" id="pane-wait" role="tabpanel" hidden></div>
+   <div class="pane" id="pane-setup" role="tabpanel" hidden>
+    <div class="sect"><h3>Add a table</h3><p class="note">The zone (cool, neutral or warm) is set automatically from where the table sits, near the windows, coolers and door.</p>
+     <div class="form">
+      <div class="row"><input class="field" id="tn" placeholder="Table name" aria-label="Table name"><input class="field" id="tc" type="number" min="1" value="12" style="max-width:84px" aria-label="Seats"></div>
+      <label class="chk"><input type="checkbox" id="tw"> Wheelchair accessible</label>
+      <button class="btn dark" id="add-t" type="button">Add table</button>
+     </div></div>
+    <div class="sect"><h3>Guest rules</h3><p class="note">Keep two guests apart, or ask for them to sit together. Generate seating again to apply a new rule.</p>
+     <div class="form">
+      <div class="row"><input class="field" id="ca" placeholder="First guest" aria-label="First guest"><input class="field" id="cb" placeholder="Second guest" aria-label="Second guest"></div>
+      <div class="seg" role="radiogroup" aria-label="Rule type"><label><input type="radio" name="ct" value="separate" checked><span>Keep apart</span></label><label><input type="radio" name="ct" value="together"><span>Sit together</span></label></div>
+      <button class="btn dark" id="add-c" type="button">Save rule</button>
+     </div>
+     <div id="rules" style="margin-top:16px"></div></div>
+   </div>
+  </aside>
+ </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const BOX=130,CELL=150,PAD=58,TOP=104,BOT=70,ZN={warm:'Warm zone',neutral:'Neutral zone',draughty:'Cool zone'},ZV={warm:'var(--warm)',neutral:'var(--neutral)',draughty:'var(--cool)'};
+let S=null,sel=null,tab='table',busy=false,dragging=false,lastRaw='',lastMoves=null,warnOpen=false,pingId=null,dims={W:1,H:1},tTimer=null;
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok){let j={};try{j=await r.json()}catch(_){}const er=new Error(j.error||'HTTP '+r.status);er.status=r.status;throw er}return r.json()}
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='show'+(err?' err':'');clearTimeout(tTimer);tTimer=setTimeout(()=>{t.className=''},err?5200:3400)}
+async function load(r){try{S=r||await api('/api/assignments/');lastRaw='';draw()}catch(e){toast('Could not load the seating plan. Check that the server is running.',true)}}
+
+/* ----- actions ----- */
+async function run(mode){if(busy)return;
+ const seated=S?S.stats.guests-S.stats.unseated:0;
+ if(mode==='full'&&seated>0&&!confirm('Generate seating again?\n\nGuests who are not pinned can move to different tables, including families who have already seen their table number. Pinned guests stay where they are.'))return;
+ busy=true;const bf=$('b-full'),bl=$('b-late'),old=[bf.textContent,bl.textContent];bf.disabled=bl.disabled=true;(mode==='full'?bf:bl).textContent='Seating…';
+ try{const r=await api('/api/solve/',{mode});lastMoves=r.moves;S=r;lastRaw='';draw();
+  toast(mode==='late'?'New guests seated. '+r.moves+' existing guests moved.':'Seating generated. '+r.moves+' guests changed table.')}
+ catch(e){toast('Seating failed. Try again.',true)}
+ finally{bf.textContent=old[0];bl.textContent=old[1];bf.disabled=bl.disabled=false;busy=false}}
+async function mv(g,t,lock,force){if(!t||isNaN(t))return;if(lock===undefined)lock=true;
+ try{const r=await api('/api/assignments/swap/',{guest_id:g,table_id:+t,locked:lock,force:!!force});S=r;lastRaw='';draw();
+  const tb=S.tables.find(x=>x.id===+t),gu=findGuest(g);if(lock&&tb&&gu)toast(gu.name+' moved to '+tb.name+' and pinned.');
+  if(r.warnings&&r.warnings.some(w=>/over capacity/.test(w)))toast(r.warnings[0],true)}
+ catch(e){if(e.status===409&&confirm(e.message+'\n\nMove anyway?'))return mv(g,t,lock,true);draw();toast(e.status===409?'Move cancelled.':'Could not move that guest.',true)}}
+function findGuest(id){for(const t of S.tables){const g=t.guests.find(x=>x.id===id);if(g)return g}return S.unseated.find(x=>x.id===id)}
+$('b-full').onclick=()=>run('full');$('b-late').onclick=()=>run('late');
+
+/* ----- rendering ----- */
+function draw(){if(!S)return;drawStats();drawWarn();drawMap();drawSide()}
+function drawStats(){const s=S.stats,seated=s.guests-s.unseated;
+ $('figs').innerHTML=[[s.guests,'guests',''],[seated,'seated',''],[s.unseated,'waiting',s.unseated?' alert':''],[s.late,'late RSVPs',''],[s.wheelchair,'wheelchair users','']].map(a=>'<div class="fig'+a[2]+'"><b>'+a[0]+'</b><span>'+a[1]+'</span></div>').join('');
+ $('prog').style.width=(s.guests?Math.round(seated/s.guests*100):0)+'%';
+ $('moves').textContent=lastMoves==null?'':'Last run moved '+lastMoves+' existing '+(lastMoves===1?'guest':'guests')+'.'}
+function drawWarn(){const w=S.warnings||[],b=$('warn');b.hidden=!w.length;if(!w.length)return;
+ const shown=warnOpen?w:w.slice(0,3);b.innerHTML=shown.map(x=>'<div>'+esc(x)+'</div>').join('')+(w.length>3?'<div><button id="wtog" type="button">'+(warnOpen?'Show fewer':'Show all '+w.length)+'</button></div>':'')}
+function seatKinds(t){const cap=Math.max(1,parseInt(t.capacity)||1),a=[];t.guests.forEach(g=>{const k=g.wheelchair?'wc':g.grandparent?'gp':g.late?'lt':'g';a.push(k);if(g.wheelchair)a.push(k)});
+ const over=a.length>cap;while(a.length<cap)a.push('');return{a,over}}
+function drawMap(){const T=S.tables,fl=$('floor');$('empty-map').hidden=!!T.length;if(!T.length){fl.innerHTML='';fl.style.height='0';$('canvas').style.height='auto';return}
+ const mx=Math.max(...T.map(t=>t.x)),my=Math.max(...T.map(t=>t.y)),W=PAD*2+mx*CELL+BOX,H=TOP+my*CELL+BOX+BOT;dims={W,H};
+ let h='<div class="stage" style="left:'+(W/2-190)+'px;top:20px;width:380px">Stage and mandap</div>';
+ const HF=S.hall||{windows:[],coolers:[]};
+ HF.windows.forEach(w=>{h+='<div class="win" title="Open window" style="left:'+(w[0]<0?8:W-16)+'px;top:'+(TOP+w[1]*CELL+BOX/2-34)+'px;height:68px"></div>'});
+ HF.coolers.forEach(c=>{h+='<div class="cool" title="Air cooler" style="left:'+(c[0]<0?18:W-52)+'px;top:'+(TOP+c[1]*CELL+BOX/2-23)+'px">❄</div>'});
+ T.forEach(t=>{const k=seatKinds(t),n=k.a.length,dots=k.a.map((c,i)=>{const an=-Math.PI/2+i/n*2*Math.PI;return '<span class="'+c+'" style="left:'+(BOX/2+Math.cos(an)*55-5).toFixed(1)+'px;top:'+(BOX/2+Math.sin(an)*55-5).toFixed(1)+'px"></span>'}).join('');
+  h+='<div class="tb '+esc(t.zone)+(t.id===sel?' sel':'')+(k.over?' over':'')+(t.id===pingId?' ping':'')+'" data-t="'+t.id+'" role="button" tabindex="0" aria-label="'+esc(t.name)+', '+t.used+' of '+t.capacity+' seats taken" style="left:'+(PAD+t.x*CELL)+'px;top:'+(TOP+t.y*CELL)+'px"><div class="dots">'+dots+'</div><div class="disc"><b>'+esc(t.name)+'</b><span>'+t.used+'/'+t.capacity+'</span></div>'+(t.wheelchair_friendly?'<span class="acc" title="Wheelchair accessible">♿</span>':'')+'</div>'});
+ h+='<div class="door" style="left:'+(W/2-80)+'px;top:'+(H-48)+'px;width:160px">Entrance</div>';
+ fl.style.width=W+'px';fl.style.height=H+'px';fl.innerHTML=h;fit()}
+function fit(){const c=$('canvas'),sc=Math.min(1,(c.clientWidth-20)/dims.W);$('floor').style.transform='scale('+sc+')';c.style.height=(dims.H*sc+20)+'px'}
+addEventListener('resize',()=>{if(S)fit()});
+
+const tagHtml=g=>[g.wheelchair&&'<i class="tg wc">Wheelchair</i>',g.grandparent&&'<i class="tg gp">Grandparent</i>',g.late&&'<i class="tg lt">Late RSVP</i>',g.seat&&'<i class="tg st">Seat '+g.seat+'</i>'].filter(Boolean).join('');
+function row(g,opts,pin){return '<div class="gr" draggable="true" data-g="'+g.id+'"><div class="gr-main"><span class="nm">'+esc(g.name)+'</span>'+tagHtml(g)+'</div><div class="gr-act"><select data-mv="'+g.id+'" aria-label="Move '+esc(g.name)+' to another table">'+opts+'</select>'+
+ (pin?'<label class="pin" title="Pinned guests stay put when seating is regenerated"><input type="checkbox" data-pin="'+g.id+'"'+(g.locked?' checked':'')+'><span></span></label>':'')+'</div></div>'}
+function drawSide(){const opts='<option value="">Move to…</option>'+S.tables.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ('+x.used+'/'+x.capacity+')</option>').join('');
+ const t=S.tables.find(x=>x.id===sel),wn=S.unseated.length;
+ $('tab-wait').innerHTML='Waiting'+(wn?'<em>'+wn+'</em>':'');
+ $('pane-table').innerHTML=t?'<div class="t-head"><h3>'+esc(t.name)+'</h3></div><div class="t-meta"><span><i class="zdot" style="background:'+(ZV[t.zone]||'#777')+'"></i>'+(ZN[t.zone]||esc(t.zone))+'</span>'+(t.wheelchair_friendly?'<span>Wheelchair accessible</span>':'')+'<span>'+t.used+' of '+t.capacity+' seats taken</span></div><div class="cap"><i style="width:'+Math.min(100,Math.round(t.used/Math.max(1,t.capacity)*100))+'%"></i></div>'+
+  (t.guests.length?t.guests.map(g=>row(g,opts,true)).join(''):'<p class="emptyp">No one is seated here yet. Drag a guest from the Waiting tab onto this table.</p>'):
+  '<p class="emptyp">Select a table on the floor plan to see who is seated there, or search for a guest above.</p>';
+ $('pane-wait').innerHTML=wn?'<p class="note">'+wn+(wn===1?' guest has':' guests have')+' no table. Pick a table below or drag them onto the floor plan.</p>'+S.unseated.slice(0,40).map(g=>row(g,opts,false)).join('')+(wn>40?'<p class="more">and '+(wn-40)+' more</p>':''):'<p class="emptyp">Everyone has a table.</p>';
+ ['table','wait','setup'].forEach(k=>{$('tab-'+k).setAttribute('aria-selected',String(k===tab));$('pane-'+k).hidden=k!==tab})}
+function setTab(k){tab=k;if(S)drawSide()}
+$('tab-table').onclick=()=>setTab('table');$('tab-wait').onclick=()=>setTab('wait');$('tab-setup').onclick=()=>setTab('setup');
+
+/* ----- interaction: map, list, search, drag and drop ----- */
+$('floor').addEventListener('click',e=>{const t=e.target.closest('.tb');if(t){sel=+t.dataset.t;tab='table';draw()}});
+$('floor').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('.tb');if(t){e.preventDefault();sel=+t.dataset.t;tab='table';draw()}}});
+$('warn').addEventListener('click',e=>{if(e.target.id==='wtog'){warnOpen=!warnOpen;drawWarn()}});
+$('side-bind')||0;
+document.querySelector('.side').addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.mv!==undefined&&e.target.value)mv(+d.mv,+e.target.value);
+ else if(d.pin!==undefined)mv(+d.pin,sel,e.target.checked)});
+document.querySelector('.side').addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.gr');if(!r)return;dragging=true;e.dataTransfer.setData('g',r.dataset.g);e.dataTransfer.effectAllowed='move';r.classList.add('dragging')});
+document.querySelector('.side').addEventListener('dragend',e=>{dragging=false;document.querySelectorAll('.dragging,.drop').forEach(x=>x.classList.remove('dragging','drop'))});
+const clearDrop=()=>document.querySelectorAll('.tb.drop').forEach(x=>x.classList.remove('drop'));
+$('floor').addEventListener('dragover',e=>{const t=e.target.closest('.tb');if(!t)return;e.preventDefault();if(!t.classList.contains('drop')){clearDrop();t.classList.add('drop')}});
+$('floor').addEventListener('dragleave',e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('.tb'))clearDrop()});
+$('floor').addEventListener('drop',e=>{const t=e.target.closest('.tb');if(!t)return;e.preventDefault();clearDrop();dragging=false;const g=+e.dataTransfer.getData('g');if(g)mv(g,+t.dataset.t)});
+
+$('q').addEventListener('input',()=>{const v=$('q').value.trim().toLowerCase(),box=$('results');if(!S||v.length<2){box.hidden=true;return}
+ const hits=[];S.tables.forEach(t=>t.guests.forEach(g=>{if(g.name.toLowerCase().includes(v))hits.push({g,t})}));S.unseated.forEach(g=>{if(g.name.toLowerCase().includes(v))hits.push({g,t:null})});
+ box.hidden=false;box.innerHTML=hits.length?hits.slice(0,8).map(h=>'<button class="res" type="button" data-t="'+(h.t?h.t.id:'')+'"><span>'+esc(h.g.name)+'</span>'+(h.t?'<small>'+esc(h.t.name)+'</small>':'<small class="none">No table</small>')+'</button>').join(''):'<div class="res"><span>No guest with that name.</span></div>'});
+$('results').addEventListener('click',e=>{const r=e.target.closest('.res');if(!r||r.dataset.t===undefined)return;
+ if(r.dataset.t){sel=+r.dataset.t;tab='table';pingId=sel;setTimeout(()=>{pingId=null},2400)}else tab='wait';
+ $('results').hidden=true;$('q').value='';draw()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('results').hidden=true;$('q').blur()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('results').hidden=true});
+
+/* ----- setup tab ----- */
+$('add-t').onclick=async()=>{if(!S)return;const n=S.tables.length,cap=parseInt($('tc').value);if(!(cap>=1)){toast('Seats must be at least 1.',true);return}
+ const name=$('tn').value.trim()||'T'+(n+1);
+ try{await api('/api/tables/',{name,capacity:cap,wheelchair_friendly:$('tw').checked,x:n%8,y:Math.floor(n/8)});$('tn').value='';await load();toast(name+' added to the floor plan.')}
+ catch(e){toast('Could not add the table.',true)}};
+async function loadRules(){try{const r=await api('/api/constraints/'),c=r.constraints||[];
+ $('rules').innerHTML=c.length?c.map(x=>'<div class="rule"><span>'+esc(x.a)+' and '+esc(x.b)+'</span><small>'+(x.type==='separate'?'Keep apart':'Sit together')+'</small></div>').join(''):'<p class="note">No rules yet.</p>'}catch(e){}}
+$('add-c').onclick=async()=>{const a=$('ca').value.trim(),b=$('cb').value.trim();if(!a||!b){toast('Enter both guest names.',true);return}
+ try{const r=await api('/api/constraints/',{a,b,type:document.querySelector('input[name=ct]:checked').value});
+  if(r.error){toast(r.error+'. Check the spelling of both names.',true);return}
+  $('ca').value=$('cb').value='';toast('Rule saved. Generate seating again to apply it.');loadRules()}
+ catch(e){toast('Could not save the rule.',true)}};
+
+/* ----- live refresh: new RSVPs appear without reloading ----- */
+async function poll(){if(busy||dragging||!S)return;const a=document.activeElement;if(a&&a.closest&&a.closest('.side')&&(a.tagName==='SELECT'||a.tagName==='INPUT'))return;
+ try{const t=await(await fetch('/api/assignments/')).text();if(t!==lastRaw){const p=JSON.parse(t);if(lastRaw!==''||JSON.stringify(p)!==JSON.stringify(S)){S=p;draw()}lastRaw=t}}catch(e){}}
+setInterval(poll,5000);
+load().then(loadRules);
+</script></body></html>

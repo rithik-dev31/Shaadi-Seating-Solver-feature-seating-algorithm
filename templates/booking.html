@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSVP and find your table</title>
+<meta name="theme-color" content="#2b0b14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Young+Serif&family=Noto+Serif+Tamil:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#2b0b14;--kumkum:#b3122f;--kumkum-d:#8f0e25;--turmeric:#f4b21b;--tint:#fff1cc;--ink:#2a1a1e;--mute:#74625f;--paper:#fffdf9;--line:#eadfd5;--leaf:#1f6b46}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:'Albert Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased}
+.shell{display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);min-height:100vh}
+
+/* left: the invitation side */
+.stage{position:sticky;top:0;height:100vh;background:var(--night);color:#fff1d6;overflow:hidden;padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between}
+.stage h1{position:relative;z-index:1;font:400 clamp(34px,3.9vw,58px)/1.06 'Young Serif',serif;margin:0;max-width:11em;text-wrap:balance}
+.stage .lede{position:relative;z-index:1;margin:18px 0 0;max-width:27em;font-size:16px;color:#e9d3b6}
+.mandala{position:absolute;left:50%;bottom:-22%;width:min(140%,980px);aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
+.ta{position:relative;z-index:1;margin:0;font:600 clamp(22px,2.2vw,30px)/1.3 'Noto Serif Tamil',serif;color:var(--turmeric)}
+.ta-en{position:relative;z-index:1;margin:4px 0 0;font-size:14px;color:#e9d3b6}
+
+/* right: the form */
+.panel{padding:clamp(24px,5vw,72px) clamp(20px,5vw,72px) 80px;max-width:800px;width:100%}
+h2{font:400 clamp(26px,2.6vw,32px)/1.15 'Young Serif',serif;margin:0 0 6px;color:var(--night)}
+.hint{margin:0 0 18px;color:var(--mute);font-size:15px}
+.block+.block{margin-top:44px}
+.field{display:block;width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;padding:10px 2px;font:500 21px/1.3 'Albert Sans',sans-serif;color:var(--ink);outline:0;border-radius:0;transition:border-color .15s}
+.field::placeholder{color:#b5a6a1;font-weight:400}
+.field:focus{border-color:var(--kumkum)}
+.field.small{font-size:16px;padding:8px 2px}
+
+.guest{padding:20px 0 22px;border-top:1px solid var(--line)}
+.guest:first-child{border-top:2px solid var(--night)}
+.g-top{display:flex;align-items:center;gap:14px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--kumkum);display:grid;place-items:center;font:400 20px 'Young Serif',serif}
+.g-top .field{flex:1;font-size:19px}
+.rm{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
+.rm:hover{background:#f6ece3;color:var(--kumkum)}
+.solo .rm{display:none}
+.g-opts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0 58px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid #dccfc3;border-radius:999px;padding:3px;background:#fff}
+.seg label,.chip{position:relative;display:inline-block;cursor:pointer}
+.seg input,.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:6px 15px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute);transition:background .15s,color .15s}
+.seg input:checked+span{background:var(--night);color:#fff}
+.chip span{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border:1.5px solid #dccfc3;border-radius:999px;font-size:14px;font-weight:500;background:#fff;color:var(--ink);transition:background .15s,border-color .15s}
+.chip span:before{content:"+";font-weight:700;color:var(--mute);width:10px;text-align:center}
+.chip input:checked+span{background:var(--tint);border-color:var(--turmeric);font-weight:600}
+.chip input:checked+span:before{content:"✓";color:#996a00}
+.seg input:focus-visible+span,.chip input:focus-visible+span{outline:3px solid var(--turmeric);outline-offset:2px}
+.g-avoid{margin:14px 0 0 58px}
+.link{border:0;background:none;padding:0;color:var(--kumkum);font:600 14px 'Albert Sans',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+.ghost{margin-top:6px;width:100%;padding:15px;border:1.5px dashed #c9b8aa;border-radius:14px;background:transparent;color:var(--kumkum);font:700 15px 'Albert Sans',sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.ghost:hover{background:#fff6ee;border-color:var(--kumkum)}
+
+.switch{display:flex;gap:16px;align-items:flex-start;cursor:pointer;position:relative}
+.switch input{position:absolute;opacity:0;width:52px;height:30px;margin:0;cursor:pointer}
+.track{flex:none;width:52px;height:30px;border-radius:999px;background:#d9ccc2;position:relative;transition:background .2s;margin-top:2px}
+.track:after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0003}
+.switch input:checked+.track{background:var(--kumkum)}
+.switch input:checked+.track:after{transform:translateX(22px)}
+.switch input:focus-visible+.track{outline:3px solid var(--turmeric);outline-offset:3px}
+.switch b{display:block;font-size:17px}.switch small{display:block;color:var(--mute);font-size:14px;margin-top:2px;max-width:30em}
+
+#err{min-height:24px;margin:26px 0 8px;color:var(--kumkum-d);font-weight:600;font-size:15px}
+.go,.btn{font:700 17px 'Albert Sans',sans-serif;border:0;border-radius:14px;cursor:pointer;transition:background .15s,transform .15s}
+.go{width:100%;padding:19px 24px;background:var(--kumkum);color:#fff}
+.go:hover{background:var(--kumkum-d)}.go:disabled{opacity:.6;cursor:wait}
+.go:focus-visible,.btn:focus-visible,.ghost:focus-visible,.link:focus-visible,.rm:focus-visible{outline:3px solid var(--turmeric);outline-offset:3px}
+.fine{margin:14px 0 0;color:var(--mute);font-size:13px;text-align:center}
+
+/* waiting */
+.status{padding-top:8vh}
+.pulli{display:flex;gap:12px;margin:0 0 28px}
+.pulli i{width:14px;height:14px;border-radius:50%;background:var(--turmeric);animation:pulse 1.4s ease-in-out infinite}
+.pulli i:nth-child(2){animation-delay:.18s}.pulli i:nth-child(3){animation-delay:.36s}.pulli i:nth-child(4){animation-delay:.54s}.pulli i:nth-child(5){animation-delay:.72s}
+@keyframes pulse{0%,100%{transform:scale(.55);opacity:.45}50%{transform:scale(1.15);opacity:1}}
+.status p{max-width:32em;color:var(--mute);font-size:17px}
+
+/* ticket */
+.ticket{display:grid;grid-template-columns:136px 1fr;background:#fff;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;position:relative;margin-top:16px;box-shadow:0 10px 30px #2b0b140f}
+.ticket:before,.ticket:after{content:"";position:absolute;left:125px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:1.5px solid var(--line)}
+.ticket:before{top:-12px}.ticket:after{bottom:-12px}
+.stub{background:var(--kumkum);color:#fff;display:grid;place-content:center;text-align:center;padding:22px 10px;border-right:2px dashed #ffffff55}
+.stub small{font-size:14px;color:#ffe3e8;font-weight:600}
+.stub b{font:400 clamp(44px,6vw,64px)/1.05 'Young Serif',serif;color:var(--turmeric);word-break:break-word}
+.who{padding:20px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.who span{font-size:18px;font-weight:600}
+.who small{color:var(--mute);font-size:14px}
+.next{margin-top:24px;padding:20px 22px;border-radius:16px;background:var(--night);color:#fff1d6}
+.next p{margin:0 0 14px;font-size:16px}.next b{color:var(--turmeric)}
+.bar{height:4px;background:#ffffff26;border-radius:4px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:var(--turmeric)}
+@keyframes fill{to{width:100%}}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:13px 20px;font-size:15px}
+.btn.gold{background:var(--turmeric);color:var(--night)}.btn.gold:hover{background:#ffc43d}
+.btn.line{background:transparent;color:#fff1d6;border:1.5px solid #ffffff55}.btn.line:hover{background:#ffffff14}
+
+.who em{font-style:normal;color:var(--kumkum);font-weight:700;margin-left:8px;font-size:14px}
+.fx{border:1.5px solid var(--turmeric);background:var(--tint);border-radius:999px;padding:7px 14px;font:600 14px 'Albert Sans',sans-serif;cursor:pointer;color:var(--ink)}
+.fx:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+#why{font-size:17px}#decide .fine{text-align:left;color:#e9d3b6;margin:12px 0 0}
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}
+ .stage{position:relative;height:auto;min-height:290px;padding:28px 22px 26px}
+ .stage h1{font-size:32px}.stage .lede{font-size:15px}.mandala{width:130%;bottom:-60%}.ta,.ta-en{display:none}
+ .g-opts,.g-avoid{margin-left:0}
+ .ticket{grid-template-columns:104px 1fr}.ticket:before,.ticket:after{left:93px}
+}
+@media(prefers-reduced-motion:reduce){.pulli i{animation:none;opacity:1;transform:none}.track:after,.seg span,.chip span,.field{transition:none}.bar i{animation:none!important;width:100%}}
+</style></head><body>
+<div class="shell">
+ <aside class="stage">
+  <div>
+   <h1>Tell us who is coming. We will find your table.</h1>
+   <p class="lede">Once the seating is ready your table shows up here, and we walk you to it in a 3D view of the hall.</p>
+  </div>
+  <svg class="mandala" id="mandala" viewBox="-310 -310 620 620" aria-hidden="true"></svg>
+  <div><p class="ta" lang="ta">அன்புடன் அழைக்கிறோம்</p><p class="ta-en">We invite you with love.</p></div>
+ </aside>
+
+ <main class="panel">
+  <form id="v-form" novalidate>
+   <section class="block">
+    <h2>Your family</h2>
+    <p class="hint">The name we should look for on the seating chart.</p>
+    <label for="pn" class="sr" style="position:absolute;left:-9999px">Family name</label>
+    <input id="pn" class="field" placeholder="For example, Sharma family" autocomplete="off">
+   </section>
+
+   <section class="block">
+    <h2>Who is coming</h2>
+    <p class="hint">Add everyone in your party. Tell us about grandparents and wheelchair users so they get the right spot.</p>
+    <div id="guests"></div>
+    <button type="button" class="ghost" id="add">Add another guest</button>
+   </section>
+
+   <section class="block">
+    <h2>Where would your family like to sit?</h2>
+    <p class="hint">We try to give you this kind of table. We avoid the breezy zone for grandparents whenever we can.</p>
+    <div class="seg" role="radiogroup" aria-label="Table zone"><label><input type="radio" name="zone" value="warm"><span>Warm</span></label><label><input type="radio" name="zone" value="neutral" checked><span>Neutral</span></label><label><input type="radio" name="zone" value="draughty"><span>Cool and breezy</span></label></div>
+   </section>
+
+   <section class="block">
+    <h2>Keep away from another family?</h2>
+    <p class="hint">Only if you need to. Pick the whole family and we will make sure you never share a table with them.</p>
+    <input id="fa" class="field small" list="fl" placeholder="Search for their family name" autocomplete="off" aria-label="Family to keep away from"><datalist id="fl"></datalist>
+    <div class="row" id="fchips" style="margin-top:12px"></div>
+   </section>
+
+   <section class="block">
+    <label class="switch"><input type="checkbox" id="late" role="switch"><span class="track"></span>
+     <span><b>This is a late RSVP</b><small id="late-t">Leave this off if you are replying on time.</small></span></label>
+   </section>
+
+   <div id="err" role="alert"></div>
+   <button class="go" id="go" type="submit">Find our table</button>
+   <p class="fine">You can close this page after sending. Open it again on this device to see your table.</p>
+  </form>
+
+  <section id="v-wait" class="status" hidden aria-live="polite">
+   <div class="pulli" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+   <h2>We have your RSVP, <span id="fam"></span>.</h2>
+   <p>Your table is being arranged. This page updates by itself and will show your table the moment it is ready.</p>
+   <p><button class="link" id="again" type="button">This is not my RSVP. Start over.</button></p>
+  </section>
+
+  <section id="v-pass" hidden aria-live="polite">
+   <h2 id="pass-h">Your seats are ready, <span id="fam2"></span>.</h2>
+   <p class="hint" id="pass-p">Check the table and seat numbers below, then accept them or ask for another table.</p>
+   <div id="tickets"></div>
+   <div class="next" id="decide">
+    <p id="why"></p>
+    <div class="row"><button class="btn gold" id="accept" type="button">Accept this table</button><button class="btn line" id="other" type="button">Show me another table</button></div>
+    <p class="fine" id="more" role="status"></p>
+   </div>
+   <div class="next" id="after" hidden>
+    <div id="next-a">
+     <p>Opening the 3D hall in <b id="sec">8</b> seconds to walk you to your table.</p>
+     <div class="bar"><i id="bar"></i></div>
+     <div class="row"><button class="btn gold" id="now" type="button">Show me now</button><button class="btn line" id="stay" type="button">Stay on this page</button></div>
+    </div>
+    <div id="next-b" hidden>
+     <p>Want to see where it is? We will walk you there from the entrance.</p>
+     <div class="row"><button class="btn gold" id="walk" type="button">Walk me to my table</button></div>
+    </div>
+   </div>
+   <p class="fine" style="text-align:left"><button class="link" id="again2" type="button">This is not my RSVP. Start over.</button></p>
+  </section>
+ </main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='shaadi.party',COUNT=8;
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},clear(){try{localStorage.removeItem(KEY)}catch(e){}}};
+let uid=0,timer=null,cd=null,partyId=null;
+
+/* kolam-inspired mandala for the invitation side */
+(function(){const NS='http://www.w3.org/2000/svg',svg=$('mandala'),mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+ [[8,22,92,30,.95],[16,74,150,26,.8],[24,128,214,26,.62],[32,176,268,22,.46],[48,228,296,14,.32]].forEach(r=>{const n=r[0],r0=r[1],r1=r[2],w=r[3];
+  for(let i=0;i<n;i++)mk('path',{d:'M0 '+(-r0)+'Q'+w+' '+(-(r0+r1)/2)+' 0 '+(-r1)+'Q'+(-w)+' '+(-(r0+r1)/2)+' 0 '+(-r0)+'Z',transform:'rotate('+(i*360/n)+')',fill:'none',stroke:'#f4b21b','stroke-opacity':r[4],'stroke-width':1.4})});
+ [20,96,156,222,272,302].forEach((r,i)=>mk('circle',{r:r,fill:'none',stroke:'#f4b21b','stroke-opacity':.5-i*.05,'stroke-width':1}));
+ for(let i=0;i<72;i++){const a=i/72*Math.PI*2;mk('circle',{cx:Math.cos(a)*247,cy:Math.sin(a)*247,r:2.2,fill:'#f4b21b','fill-opacity':.55})}
+ mk('circle',{r:13,fill:'#b3122f'});mk('circle',{r:13,fill:'none',stroke:'#f4b21b','stroke-width':1.5})})();
+
+/* guests */
+function addGuest(focus){const n=++uid,d=document.createElement('div');d.className='guest';
+ d.innerHTML='<div class="g-top"><span class="av" aria-hidden="true">?</span><input class="field n" placeholder="Guest\'s full name" aria-label="Guest name" autocomplete="off"><button type="button" class="rm" aria-label="Remove this guest">×</button></div>'+
+ '<div class="g-opts"><div class="seg" role="radiogroup" aria-label="Age group"><label><input type="radio" name="age'+n+'" value="adult" checked><span>Adult</span></label><label><input type="radio" name="age'+n+'" value="child"><span>Child</span></label><label><input type="radio" name="age'+n+'" value="senior"><span>Senior</span></label></div>'+
+ '<label class="chip"><input type="checkbox" class="gp"><span>Grandparent</span></label><label class="chip"><input type="checkbox" class="w"><span>Needs wheelchair access</span></label></div>';
+ $('guests').appendChild(d);
+ const nm=d.querySelector('.n');nm.addEventListener('input',()=>{d.querySelector('.av').textContent=(Array.from(nm.value.trim())[0]||'?').toUpperCase()});
+ d.querySelector('.rm').onclick=()=>{d.remove();sync()};
+ sync();if(focus)nm.focus()}
+function sync(){const g=document.querySelectorAll('.guest');g.forEach(x=>x.classList.toggle('solo',g.length===1))}
+$('add').onclick=()=>addGuest(true);
+const avoid=new Map();let FAM=[];
+function drawAvoid(){$('fchips').innerHTML=[...avoid].map(a=>'<button type="button" class="fx" data-i="'+a[0]+'" aria-label="Remove '+esc(a[1])+'">'+esc(a[1])+' ×</button>').join('')}
+$('fchips').onclick=e=>{const b=e.target.closest('.fx');if(b){avoid.delete(+b.dataset.i);drawAvoid()}};
+$('fa').addEventListener('input',e=>{const m=/\(#(\d+)\)\s*$/.exec(e.target.value);if(m){const f=FAM.find(x=>x.id==m[1]);if(f){avoid.set(f.id,f.name);e.target.value='';drawAvoid()}}});
+fetch('/api/families/').then(r=>r.json()).then(d=>{FAM=d.families;$('fl').innerHTML=FAM.map(f=>'<option value="'+esc(f.name)+' (#'+f.id+')">').join('')}).catch(()=>{});
+$('late').onchange=e=>{$('late-t').textContent=e.target.checked?'No problem. We will seat you without moving anyone who is already placed.':'Leave this off if you are replying on time.'};
+
+/* views */
+function show(v){['form','wait','pass'].forEach(k=>$('v-'+k).hidden=k!==v);window.scrollTo(0,0)}
+async function send(e){e.preventDefault();const err=$('err');err.textContent='';
+ const guests=[...document.querySelectorAll('.guest')].map(d=>({name:d.querySelector('.n').value.trim(),age_group:d.querySelector('input[type=radio]:checked').value,is_grandparent:d.querySelector('.gp').checked,needs_wheelchair:d.querySelector('.w').checked})).filter(g=>g.name);
+ const name=$('pn').value.trim();
+ if(!name){err.textContent='Add your family name so we can find you later.';$('pn').focus();return}
+ if(!guests.length){err.textContent='Add at least one guest name.';return}
+ const btn=$('go');btn.disabled=true;btn.textContent='Sending…';
+ try{const res=await fetch('/api/rsvp/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,is_late:$('late').checked,zone_pref:document.querySelector('input[name=zone]:checked').value,avoid_party_ids:[...avoid.keys()],guests:guests})});
+  if(!res.ok)throw new Error('bad status');const r=await res.json();store.set({id:r.party_id,family:name});begin(r.party_id,name)}
+ catch(x){err.textContent='We could not send your RSVP. Check your connection and try again.'}
+ finally{btn.disabled=false;btn.textContent='Find our table'}}
+$('v-form').addEventListener('submit',send);
+
+function begin(id,family){partyId=id;$('fam').textContent=family;show('wait');poll(id)}
+async function poll(id){clearTimeout(timer);
+ try{const r=await fetch('/api/party/'+id+'/');if(r.ok){const d=await r.json();if(d.seats&&d.seats.length){showPass(id,d);return}}}catch(e){}
+ timer=setTimeout(()=>poll(id),4000)}
+function tableLabel(n){const m=/^T(\d+)$/i.exec(n);return m?{k:'Table',v:m[1]}:{k:'Table',v:n}}
+const ZN={warm:'warm',neutral:'neutral',draughty:'cool and breezy'};
+function showPass(id,d){const st=store.get()||{};const fam=d.family||st.family||'your family';$('fam2').textContent=fam;
+ const by=new Map();d.seats.forEach(s=>{if(!by.has(s.table))by.set(s.table,[]);by.get(s.table).push(s)});
+ $('tickets').innerHTML=[...by].map(a=>{const t=tableLabel(a[0]);return '<div class="ticket"><div class="stub"><small>'+t.k+'</small><b>'+esc(t.v)+'</b></div><div class="who">'+a[1].map(g=>'<span>'+esc(g.guest)+'<em>'+(g.seat?'Seat '+g.seat:'Seat to be set')+'</em></span>').join('')+'<small>'+a[1].length+(a[1].length>1?' guests':' guest')+'</small></div></div>'}).join('');
+ const z=d.seats[0].zone,p=d.zone_pref;
+ $('why').textContent=(p==='any'||p===z)?'This table is in the '+ZN[z]+' zone'+(p===z?', as you asked.':'.'):'We could not get a '+ZN[p]+' table for you. This one is in the '+ZN[z]+' zone.';
+ $('more').textContent='';partyId=id;
+ if(d.accepted){confirmed(id,d)}else{$('decide').hidden=false;$('after').hidden=true;show('pass')}}
+function confirmed(id,d){$('decide').hidden=true;$('after').hidden=false;$('pass-h').textContent='Your table is confirmed.';$('pass-p').textContent='Show this at the entrance if anyone asks.';show('pass');startCount(id)}
+async function decide(kind){const bs=[$('accept'),$('other')];bs.forEach(b=>b.disabled=true);
+ try{const r=await fetch('/api/party/'+partyId+'/'+kind+'/',{method:'POST'});if(!r.ok)throw 0;const d=await r.json();
+  if(kind==='accept'){showPass(partyId,d);return}
+  showPass(partyId,d);$('more').textContent=d.no_more?'This is the last table that fits your whole family. You can accept it or ask the host for help.':'Here is another table for your family.'}
+ catch(e){$('more').textContent='Something went wrong. Please try again.'}
+ finally{bs.forEach(b=>b.disabled=false)}}
+$('accept').onclick=()=>decide('accept');$('other').onclick=()=>decide('next');
+
+/* automatic hand-off to the 3D hall */
+function go(id){location.href='/3d/?party='+encodeURIComponent(id)}
+function startCount(id){let s=COUNT;$('sec').textContent=s;const bar=$('bar');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='fill '+COUNT+'s linear forwards';
+ $('next-a').hidden=false;$('next-b').hidden=true;clearInterval(cd);
+ cd=setInterval(()=>{s--;$('sec').textContent=Math.max(s,0);if(s<=0){clearInterval(cd);go(id)}},1000)}
+function stopCount(){clearInterval(cd);$('next-a').hidden=true;$('next-b').hidden=false}
+$('now').onclick=()=>go(partyId);$('walk').onclick=()=>go(partyId);$('stay').onclick=stopCount;
+function startOver(){store.clear();clearTimeout(timer);clearInterval(cd);partyId=null;$('v-form').reset();avoid.clear();drawAvoid();$('guests').innerHTML='';addGuest(false);$('late').onchange({target:$('late')});show('form')}
+$('again').onclick=startOver;$('again2').onclick=startOver;
+
+/* start: returning visitors go straight to their status */
+addGuest(false);
+const saved=store.get();if(saved&&saved.id)begin(saved.id,saved.family||'your family');else show('form');
+</script></body></html>

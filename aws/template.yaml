@@ -1,0 +1,95 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Shaadi Seating Solver - Lambda + Step Functions compute for the Django/SQLite app
+
+Parameters:
+  NotifyEmail:
+    Type: String
+    Default: ''
+    Description: Optional e-mail address for seating notifications (SNS sends a confirmation link)
+
+Conditions:
+  HasEmail: !Not [!Equals [!Ref NotifyEmail, '']]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    MemorySize: 512
+    Architectures: [arm64]
+
+Resources:
+  ValidateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/validate/
+      Handler: app.handler
+
+  SolveFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile        # see ../Makefile: copies solver/engine.py next to app.py
+    Properties:
+      CodeUri: ../
+      Handler: app.handler
+
+  NotifyTopic:
+    Type: AWS::SNS::Topic
+
+  EmailSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasEmail
+    Properties:
+      TopicArn: !Ref NotifyTopic
+      Protocol: email
+      Endpoint: !Ref NotifyEmail
+
+  StateMachineLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+  SeatingStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: EXPRESS                 # synchronous: Django waits for the plan
+      DefinitionUri: statemachine.asl.json
+      DefinitionSubstitutions:
+        ValidateFunctionArn: !GetAtt ValidateFunction.Arn
+        SolveFunctionArn: !GetAtt SolveFunction.Arn
+        TopicArn: !Ref NotifyTopic
+      Logging:
+        Level: ERROR
+        IncludeExecutionData: false
+        Destinations:
+          - CloudWatchLogsLogGroup:
+              LogGroupArn: !GetAtt StateMachineLogs.Arn
+      Policies:
+        - LambdaInvokePolicy: {FunctionName: !Ref ValidateFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref SolveFunction}
+        - SNSPublishMessagePolicy: {TopicName: !GetAtt NotifyTopic.TopicName}
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [logs:CreateLogDelivery, logs:GetLogDelivery, logs:UpdateLogDelivery, logs:DeleteLogDelivery, logs:ListLogDeliveries, logs:PutResourcePolicy, logs:DescribeResourcePolicies, logs:DescribeLogGroups]
+              Resource: '*'
+
+  # Attach this to whatever identity the Django server runs as (IAM role / user).
+  DjangoInvokePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: states:StartSyncExecution
+            Resource: !Ref SeatingStateMachine
+
+Outputs:
+  StateMachineArn:
+    Description: Set as SOLVER_STATE_MACHINE_ARN on the Django server
+    Value: !Ref SeatingStateMachine
+  DjangoInvokePolicyArn:
+    Value: !Ref DjangoInvokePolicy
+  NotifyTopicArn:
+    Value: !Ref NotifyTopic

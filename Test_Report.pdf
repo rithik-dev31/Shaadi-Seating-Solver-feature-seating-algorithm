@@ -1,0 +1,325 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 465 >>
+stream
+BT
+/F2 17 Tf 50 800 Td
+(Shaadi Seating Solver - Test Report) Tj
+/F1 9 Tf 0 -22 Td
+(Generated: 2026-12-20T14:41:17+05:30) Tj
+0 -18 Td
+/F1 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(Overall status: PASS) Tj
+0 -12 Td
+/F3 10 Tf
+(Python: 3.10.0) Tj
+0 -12 Td
+/F3 10 Tf
+(Scope: 16 solver unit tests, Django system check, migration, and 400-guest seating audit) Tj
+0 -12 Td
+/F3 10 Tf
+(The audit used a temporary SQLite database and did not modify the project database.) Tj
+0 -12 Td
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 1916 >>
+stream
+BT
+/F2 17 Tf 50 800 Td
+(Unit tests) Tj
+/F1 9 Tf 0 -22 Td
+(Generated: 2026-12-20T14:41:17+05:30) Tj
+0 -18 Td
+/F1 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(Status: PASS) Tj
+0 -12 Td
+/F3 10 Tf
+(Exit code: 0) Tj
+0 -12 Td
+/F3 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(test_capacity_never_exceeded \(solver.tests.HardRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_separate_impossible_warns \(solver.tests.HardRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_separate_pair_apart \(solver.tests.HardRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_wheelchair_counts_two_seats \(solver.tests.HardRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_wheelchair_only_on_accessible \(solver.tests.HardRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_existing_guests_do_not_move \(solver.tests.LateRSVP\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_reshuffles_only_when_stuck \(solver.tests.LateRSVP\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_family_kept_together_when_a_table_fits \(solver.tests.SmartLateRSVP\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_full_hall_does_not_shuffle_everyone \(solver.tests.SmartLateRSVP\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_late_wheelchair_moves_only_one_guest \(solver.tests.SmartLateRSVP\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_locked_guest_never_evicted \(solver.tests.SmartLateRSVP\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_family_sits_together \(solver.tests.SoftRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_grandparent_avoids_draught \(solver.tests.SoftRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_locked_guest_stays \(solver.tests.SoftRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_together_request_honoured \(solver.tests.SoftRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+(test_warm_table_goes_to_elders \(solver.tests.SoftRules\) ... ok) Tj
+0 -12 Td
+/F3 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(----------------------------------------------------------------------) Tj
+0 -12 Td
+/F3 10 Tf
+(Ran 16 tests in 0.068s) Tj
+0 -12 Td
+/F3 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(OK) Tj
+0 -12 Td
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 317 >>
+stream
+BT
+/F2 17 Tf 50 800 Td
+(Django system check) Tj
+/F1 9 Tf 0 -22 Td
+(Generated: 2026-12-20T14:41:17+05:30) Tj
+0 -18 Td
+/F1 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(Status: PASS) Tj
+0 -12 Td
+/F3 10 Tf
+(Exit code: 0) Tj
+0 -12 Td
+/F3 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(System check identified no issues \(0 silenced\).) Tj
+0 -12 Td
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 519 >>
+stream
+BT
+/F2 17 Tf 50 800 Td
+(Database migration) Tj
+/F1 9 Tf 0 -22 Td
+(Generated: 2026-12-20T14:41:17+05:30) Tj
+0 -18 Td
+/F1 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(Status: PASS) Tj
+0 -12 Td
+/F3 10 Tf
+(Exit code: 0) Tj
+0 -12 Td
+/F3 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(Operations to perform:) Tj
+0 -12 Td
+/F3 10 Tf
+(  Apply all migrations: core) Tj
+0 -12 Td
+/F3 10 Tf
+(Running migrations:) Tj
+0 -12 Td
+/F3 10 Tf
+(  Applying core.0001_initial... OK) Tj
+0 -12 Td
+/F3 10 Tf
+(  Applying core.0002_family_prefs_and_seats... OK) Tj
+0 -12 Td
+ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 1866 >>
+stream
+BT
+/F2 17 Tf 50 800 Td
+(400-guest seating audit) Tj
+/F1 9 Tf 0 -22 Td
+(Generated: 2026-12-20T14:41:17+05:30) Tj
+0 -18 Td
+/F1 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(Status: PASS) Tj
+0 -12 Td
+/F3 10 Tf
+(Exit code: 0) Tj
+0 -12 Td
+/F3 10 Tf
+() Tj
+0 -12 Td
+/F3 10 Tf
+(Seeded 400 guests, 40 tables) Tj
+0 -12 Td
+/F3 10 Tf
+(guests after seed: 400) Tj
+0 -12 Td
+/F3 10 Tf
+(full solve 0.76s) Tj
+0 -12 Td
+/F3 10 Tf
+([full solve] guests=400 unseated=0 OVER_CAP=[] WC_BAD=[] SEP_VIOL=0 uncles={'Uncle Raj': 'T5', ) Tj
+0 -12 Td
+/F3 10 Tf
+('Uncle Mani': 'T21'}) Tj
+0 -12 Td
+/F3 10 Tf
+(      grandparents=27 in_cool=0 | elders=29 in_warm=25 | warm seats used 94/96 | families ) Tj
+0 -12 Td
+/F3 10 Tf
+(split=0/104) Tj
+0 -12 Td
+/F3 10 Tf
+([after 3 late RSVPs] guests=410 unseated=0 OVER_CAP=[] WC_BAD=[] SEP_VIOL=0 uncles={'Uncle Raj':) Tj
+0 -12 Td
+/F3 10 Tf
+( 'T5', 'Uncle Mani': 'T21'}) Tj
+0 -12 Td
+/F3 10 Tf
+(      grandparents=29 in_cool=0 | elders=31 in_warm=25 | warm seats used 94/96 | families ) Tj
+0 -12 Td
+/F3 10 Tf
+(split=0/107) Tj
+0 -12 Td
+/F3 10 Tf
+(      existing guests moved: 0) Tj
+0 -12 Td
+/F3 10 Tf
+(      stress 9: party of 4 +wheelchair -> moved 0, unseated 4) Tj
+0 -12 Td
+/F3 10 Tf
+(      stress 10: party of 6 -> moved 0, unseated 10) Tj
+0 -12 Td
+/F3 10 Tf
+(      stress 11: party of 4 -> moved 0, unseated 14) Tj
+0 -12 Td
+/F3 10 Tf
+(      stress 12: party of 5 +wheelchair -> moved 0, unseated 19) Tj
+0 -12 Td
+/F3 10 Tf
+(      stress 13: party of 5 -> moved 0, unseated 24) Tj
+0 -12 Td
+/F3 10 Tf
+(      worst moves in one late RSVP: 0) Tj
+0 -12 Td
+/F3 10 Tf
+([after stress] guests=482 unseated=24 OVER_CAP=[] WC_BAD=[] SEP_VIOL=0 uncles={'Uncle Raj': ) Tj
+0 -12 Td
+/F3 10 Tf
+('T5', 'Uncle Mani': 'T21'}) Tj
+0 -12 Td
+/F3 10 Tf
+(      grandparents=32 in_cool=1 | elders=34 in_warm=25 | warm seats used 96/96 | families ) Tj
+0 -12 Td
+/F3 10 Tf
+(split=8/121) Tj
+0 -12 Td
+ET
+endstream
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000148 00000 n 
+0000000218 00000 n 
+0000000293 00000 n 
+0000000361 00000 n 
+0000000507 00000 n 
+0000001023 00000 n 
+0000001169 00000 n 
+0000003137 00000 n 
+0000003285 00000 n 
+0000003654 00000 n 
+0000003802 00000 n 
+0000004373 00000 n 
+0000004521 00000 n 
+trailer
+<< /Size 16 /Root 1 0 R >>
+startxref
+6440
+%%EOF

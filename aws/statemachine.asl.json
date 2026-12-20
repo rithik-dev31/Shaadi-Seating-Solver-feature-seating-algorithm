@@ -1,0 +1,67 @@
+{
+  "Comment": "Shaadi Seating: validate -> solve -> score check -> notify (Express, called synchronously by Django)",
+  "StartAt": "Validate",
+  "States": {
+    "Validate": {
+      "Type": "Task",
+      "Resource": "${ValidateFunctionArn}",
+      "ResultPath": "$.validation",
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 1, "MaxAttempts": 2, "BackoffRate": 2}],
+      "Next": "IsValid"
+    },
+    "IsValid": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.validation.valid", "BooleanEquals": true, "Next": "Solve"}],
+      "Default": "InvalidInput"
+    },
+    "InvalidInput": {
+      "Type": "Fail",
+      "Error": "InvalidSeatingInput",
+      "CausePath": "States.JsonToString($.validation.errors)"
+    },
+    "Solve": {
+      "Type": "Task",
+      "Resource": "${SolveFunctionArn}",
+      "Parameters": {
+        "mode.$": "$.mode",
+        "guests.$": "$.guests",
+        "tables.$": "$.tables",
+        "constraints.$": "$.constraints",
+        "existing.$": "$.existing",
+        "pinned.$": "$.pinned"
+      },
+      "ResultPath": "$.result",
+      "Retry": [
+        {"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 1, "MaxAttempts": 2, "BackoffRate": 2}
+      ],
+      "Next": "ScoreCheck"
+    },
+    "ScoreCheck": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.result.unseated_count", "NumericEquals": 0, "Next": "NotifySeated"}],
+      "Default": "NotifyAttention"
+    },
+    "NotifySeated": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${TopicArn}",
+        "Subject": "Seating plan updated",
+        "Message.$": "States.Format('Everyone is seated. {} guest(s) moved.', $.result.moves)"
+      },
+      "ResultPath": null,
+      "End": true
+    },
+    "NotifyAttention": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${TopicArn}",
+        "Subject": "Seating needs attention",
+        "Message.$": "States.Format('{} guest(s) could not be seated. Add tables or seats. Warnings: {}', $.result.unseated_count, States.JsonToString($.result.warnings))"
+      },
+      "ResultPath": null,
+      "End": true
+    }
+  }
+}

@@ -1,0 +1,60 @@
+|-- .github
+    |-- workflows
+        |-- ci.yml
+|-- .gitignore
+|-- amplify.yml
+|-- aws
+    |-- __init__.py
+    |-- lambdas
+        |-- solve
+            |-- app.py
+        |-- validate
+            |-- app.py
+    |-- statemachine.asl.json
+    |-- template.yaml
+    |-- tests
+        |-- __init__.py
+        |-- test_aws.py
+|-- config
+    |-- __init__.py
+    |-- settings.py
+    |-- urls.py
+    |-- wsgi.py
+|-- core
+    |-- __init__.py
+    |-- cors.py
+    |-- management
+        |-- __init__.py
+        |-- commands
+            |-- __init__.py
+            |-- audit_seating.py
+            |-- seed.py
+    |-- migrations
+        |-- __init__.py
+        |-- 0001_initial.py
+        |-- 0002_family_prefs_and_seats.py
+    |-- models.py
+    |-- views.py
+|-- docs
+    |-- AWS_DEPLOYMENT.md
+    |-- screenshots
+        |-- .gitkeep
+|-- LICENSE
+|-- Makefile
+|-- manage.py
+|-- README.md
+|-- requirements-aws.txt
+|-- requirements.txt
+|-- scripts
+    |-- build_frontend.py
+|-- solver
+    |-- __init__.py
+    |-- cloud.py
+    |-- engine.py
+    |-- hall.py
+    |-- tests.py
+|-- templates
+    |-- admin.html
+    |-- booking.html
+    |-- view3d.html
+|-- Test_Report.pdf
